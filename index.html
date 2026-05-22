@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MBM Cargo AI Management System</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #eef2f3; margin: 0; padding: 20px; }
+        
+        /* Login Screen Styling */
+        .login-wrapper { max-width: 400px; margin: 80px auto; background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 25px rgba(0,0,0,0.15); border-top: 5px solid #1e3c72; display: block; }
+        .login-wrapper h2 { text-align: center; color: #1e3c72; margin-bottom: 20px; }
+        .login-wrapper p { text-align: center; font-size: 12px; color: #666; margin-top: -15px; margin-bottom: 25px; }
+
+        /* Main App Container */
+        .container { max-width: 1100px; margin: auto; background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); display: none; }
+        
+        /* Header & Logout Layout */
+        .header-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; border-bottom: 2px solid #eef2f3; padding-bottom: 15px; }
+        .user-badge { background: #e1e8f5; color: #1e3c72; padding: 6px 15px; border-radius: 20px; font-weight: bold; font-size: 13px; }
+        .logout-btn { background: #c0392b; color: white; padding: 6px 15px; border: none; border-radius: 20px; cursor: pointer; font-weight: bold; font-size: 13px; }
+        .logout-btn:hover { background: #962d22; }
+
+        /* Dashboard Logo with Background Color */
+        .logo-container { display: flex; justify-content: flex-start; margin-bottom: 25px; padding-left: 10px; }
+        .logo-box { 
+            display: flex; 
+            align-items: center; 
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            padding: 12px 25px;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+        .logo-text { display: flex; flex-direction: column; text-align: left; }
+        .logo-main { color: #f1c40f; font-family: 'Arial Black', sans-serif; font-size: 28px; letter-spacing: 1px; line-height: 1; font-weight: 900; }
+        .logo-sub { color: #ffffff; font-family: 'Segoe UI', sans-serif; font-size: 11px; letter-spacing: 2px; font-weight: bold; text-transform: uppercase; margin-top: 2px; }
+        
+        h1 { text-align: center; color: #1e3c72; margin-bottom: 30px; margin-top: -10px; }
+        .section-title { background: #1e3c72; color: white; padding: 5px 10px; font-size: 14px; font-weight: bold; margin-top: 20px; margin-bottom: 15px; border-radius: 4px; }
+        .grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 15px; }
+        .form-group { margin-bottom: 12px; }
+        label { display: block; margin-bottom: 5px; font-weight: bold; color: #333; font-size: 13px; }
+        input, select { width: 100%; padding: 12px; border: 1px solid #ccc; border-radius: 6px; box-sizing: border-box; font-size: 14px; }
+        input[readonly] { background-color: #f1f2f6; color: #2f3542; font-weight: bold; cursor: not-allowed; border: 1px solid #ced6e0; }
+        .btn-container { text-align: center; margin-top: 25px; }
+        button.submit-btn { background: #1e3c72; color: white; padding: 12px 40px; border: none; border-radius: 6px; font-size: 16px; cursor: pointer; font-weight: bold; transition: 0.3s; width: 100%; }
+        button.submit-btn:hover { background: #2a5298; }
+        
+        /* Compact Date Report Filter Styling */
+        .report-filter-bar { background: #f8f9fa; border: 1px solid #1e3c72; padding: 15px; border-radius: 8px; margin-top: 30px; margin-bottom: 20px; }
+        .report-grid { display: grid; grid-template-columns: 1.5fr 1fr 1fr 1fr; gap: 15px; align-items: center; }
+        .report-stat-box { background: white; border-left: 4px solid #27ae60; padding: 8px 12px; border-radius: 4px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+        .report-stat-box.blue-bar { border-left-color: #1e3c72; }
+        .report-stat-box.orange-bar { border-left-color: #e67e22; }
+        .report-stat-title { font-size: 11px; text-transform: uppercase; color: #666; font-weight: bold; margin-bottom: 2px; }
+        .report-stat-value { font-size: 18px; font-weight: bold; color: #333; }
+
+        .search-box { margin-top: 20px; margin-bottom: 20px; }
+        .search-box input { padding: 12px; border: 2px solid #1e3c72; border-radius: 6px; width: 50%; }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; background: white; font-size: 14px; }
+        th, td { border: 1px solid #ddd; padding: 10px; text-align: left; }
+        th { background-color: #1e3c72; color: white; }
+        tr:nth-child(even) { background-color: #f9f9f9; }
+        .print-btn { background: #28a745; color: white; border: none; padding: 5px 12px; font-size: 12px; border-radius: 4px; cursor: pointer; }
+        .print-btn:hover { background: #218838; }
+
+        #receiptSection { display: none; }
+
+        @media print {
+            body { background: white; padding: 0; margin: 0; }
+            #loginScreen, #mainApp { display: none !important; }
+            #receiptSection { 
+                display: block !important; 
+                width: 76mm; 
+                margin: 0 auto; 
+                padding: 8px; 
+                font-family: Arial, Helvetica, sans-serif; 
+                font-size: 11px; 
+                color: #000000; 
+                line-height: 1.2;
+                box-sizing: border-box;
+                border: 2px solid #000000;
+            }
+            .receipt-main-table { width: 100%; border-collapse: collapse; margin-top: 0px; margin-bottom: 0px; box-sizing: border-box; }
+            .receipt-main-table td { border: 1px solid #000000; padding: 4px 5px; font-size: 11px; color: #000000; }
+            
+            .receipt-items-table { width: 100%; border-collapse: collapse; margin-top: 5px; box-sizing: border-box; }
+            .receipt-items-table th, .receipt-items-table td { border: 1px solid #000000; padding: 4px 4px; font-size: 10px; color: #000000; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="login-wrapper" id="loginScreen">
+    <h2>MBM Cargo Login</h2>
+    <p>Sign in to manage your consignments</p>
+    <form onsubmit="handleLogin(event)">
+        <div class="form-group">
+            <label>Gmail Account:</label>
+            <input type="email" id="loginEmail" placeholder="example@gmail.com" required>
+        </div>
+        <div class="form-group" style="margin-bottom: 25px;">
+            <label>Password:</label>
+            <input type="password" id="loginPassword" placeholder="••••••••" required>
+        </div>
+        <button type="submit" class="submit-btn" style="padding: 12px;">LOGIN SYSTEM</button>
+    </form>
+</div>
+
+<div class="container" id="mainApp">
+    
+    <div class="header-bar">
+        <div class="user-badge">👤 Active User: <span id="currentAgentName">---</span></div>
+        <button class="logout-btn" onclick="handleLogout()">🔒 Secure Logout</button>
+    </div>
+
+    <div class="logo-container">
+        <div class="logo-box">
+            <div class="logo-text">
+                <span class="logo-main">M.B.M</span>
+                <span class="logo-sub">Cargo & Logistics</span>
+            </div>
+        </div>
+    </div>
+
+    <h1>MBM Cargo & Logistics</h1>
+    
+    <form id="bookingForm" onsubmit="saveBooking(event)">
+        
+        <div class="section-title">TERMINAL & PAYMENT INFO</div>
+        <div class="grid">
+            <div class="form-group">
+                <label>Consignment No (Auto Generated):</label>
+                <input type="text" id="consignment" readonly required>
+            </div>
+            <div class="grid" style="grid-column: span 2; gap: 15px; margin: 0; padding: 0; grid-template-columns: 1fr 1fr 1fr;">
+                <div class="form-group">
+                    <label>City From:</label>
+                    <input type="text" id="cityFrom" required placeholder="E.g., Layyah">
+                </div>
+                <div class="form-group">
+                    <label>City To:</label>
+                    <input type="text" id="cityTo" required placeholder="E.g., Lahore">
+                </div>
+                <div class="form-group">
+                    <label>Pay Mode :</label>
+                    <select id="payMode" required>
+                        <option value="Cash">Cash (Paid) </option>
+                        <option value="To Pay">To Pay </option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <div class="section-title">SENDER INFO</div>
+        <div class="grid">
+            <div class="form-group">
+                <label>Name:</label>
+                <input type="text" id="senderName" required placeholder="Name">
+            </div>
+            <div class="form-group">
+                <label>Phone#:</label>
+                <input type="text" id="senderPhone" required placeholder="Phone number">
+            </div>
+            <div class="form-group">
+                <label>CNIC# (Optional):</label>
+                <input type="text" id="senderCnic" placeholder="CNIC Number">
+            </div>
+        </div>
+
+        <div class="section-title">RECEIVER INFO</div>
+        <div class="grid">
+            <div class="form-group">
+                <label>Name:</label>
+                <input type="text" id="receiverName" required placeholder="Name">
+            </div>
+            <div class="form-group">
+                <label>Phone#:</label>
+                <input type="text" id="receiverPhone" required placeholder="Phone number">
+            </div>
+            <div class="form-group">
+                <label>CNIC# (Optional):</label>
+                <input type="text" id="receiverCnic" placeholder="CNIC Number">
+            </div>
+        </div>
+
+        <div class="section-title">CONSIGNMENT DETAILS</div>
+        <div class="grid">
+            <div class="form-group">
+                <label>Item Description :</label>
+                <input type="text" id="itemDesc" required placeholder="E.g., Papers, Clothes, Carton">
+            </div>
+            <div class="form-group">
+                <label>Quantity :</label>
+                <input type="number" id="qty" required placeholder="Quantity" value="1">
+            </div>
+            <div class="form-group">
+                <label>Weight (KG):</label>
+                <input type="number" id="weight" required placeholder="Weight in KG">
+            </div>
+            <div class="form-group" style="grid-column: span 3;">
+                <label>Total Amount / Charges (Rs.):</label>
+                <input type="number" id="rent" required placeholder="Kiraya yahan likhein..." style="font-weight: bold; color: #1e3c72; border: 2px solid #1e3c72;">
+            </div>
+        </div>
+
+        <div class="btn-container">
+            <button type="submit" class="submit-btn">GENERATE CONSIGNMENT</button>
+        </div>
+    </form>
+
+    <div class="report-filter-bar">
+        <div class="report-grid">
+            <div class="form-group" style="margin:0;">
+                <label style="font-size:11px; color:#1e3c72;">📅 Filter By Date :</label>
+                <input type="date" id="filterDate" onchange="filterByDate()">
+            </div>
+            <div class="report-stat-box blue-bar">
+                <div class="report-stat-title">Day Consignments</div>
+                <div class="report-stat-value" id="dayBookings">0</div>
+            </div>
+            <div class="report-stat-box orange-bar">
+                <div class="report-stat-title">Total Weight</div>
+                <div class="report-stat-value" id="dayWeight">0 KG</div>
+            </div>
+            <div class="report-stat-box">
+                <div class="report-stat-title">Total Income</div>
+                <div class="report-stat-value" id="dayRent">Rs. 0</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="search-box">
+        <label>🔍 Quick Search (Consignment No, Name or Phone):</label>
+        <input type="text" id="searchInp" oninput="searchData()" placeholder="Type to search...">
+    </div>
+
+    <h2>Saved Consignments Record</h2>
+    <table id="recordsTable">
+        <thead>
+            <tr>
+                <th>Consignment Date</th>
+                <th>Consignment#</th>
+                <th>Route</th>
+                <th>Sender</th>
+                <th>Receiver</th>
+                <th>Item</th>
+                <th>Amount</th>
+                <th>Pay Mode</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+    </table>
+</div>
+
+<div id="receiptSection"></div>
+
+<script>
+    // System Users Configuration
+    const usersConfig = {
+        "mazhar@gmail.com": { password: "mazhar123", name: "Mazhar" },
+        "ghafar@gmail.com": { password: "ghafar123", name: "Ghafar" }
+    };
+
+    // Automated City Terminals Contact Database
+    const cityContacts = {
+        "layyah": "0300-8749275",
+        "lahore": "0301-8382855",
+        "sahiwal": "0302-3199292",
+        "multan": "0300-2836175",
+        "karachi": "0300-1363575",
+        "bahawalpur": "0300-1366575",
+        "chok azam": "0307-0709175",
+        "karor": "0300-1356175",
+        "bhakkar": "0300-1394175"
+    };
+
+    let currentUserEmail = localStorage.getItem('mbm_v3_logged_user') || null;
+    let bookings = JSON.parse(localStorage.getItem('mbm_v3_final_bookings')) || [];
+
+    window.onload = function() {
+        if (currentUserEmail && usersConfig[currentUserEmail]) {
+            showApp();
+        } else {
+            showLogin();
+        }
+    }
+
+    function handleLogin(e) {
+        e.preventDefault();
+        const email = document.getElementById('loginEmail').value.trim().toLowerCase();
+        const pass = document.getElementById('loginPassword').value;
+
+        if (usersConfig[email] && usersConfig[email].password === pass) {
+            currentUserEmail = email;
+            localStorage.setItem('mbm_v3_logged_user', email);
+            showApp();
+            alert('Well Come, ' + usersConfig[email].name + '!');
+        } else {
+            alert('Wrong Gmail or Password!Try Again.');
+        }
+    }
+
+    function handleLogout() {
+        localStorage.removeItem('mbm_v3_logged_user');
+        currentUserEmail = null;
+        showLogin();
+    }
+
+    function showLogin() {
+        document.getElementById('loginScreen').style.display = 'block';
+        document.getElementById('mainApp').style.display = 'none';
+    }
+
+    function showApp() {
+        document.getElementById('loginScreen').style.display = 'none';
+        document.getElementById('mainApp').style.display = 'block';
+        document.getElementById('currentAgentName').innerText = usersConfig[currentUserEmail].name;
+        
+        const today = new Date().toISOString().split('T')[0];
+        document.getElementById('filterDate').value = today;
+        
+        generateAutoBiltiNumber();
+        filterByDate();
+    }
+
+    function generateAutoBiltiNumber() {
+        if(bookings.length === 0) {
+            document.getElementById('consignment').value = "85142661490";
+        } else {
+            let lastBilti = 0;
+            bookings.forEach(item => {
+                let num = parseInt(item.consignment);
+                if(!isNaN(num) && num > lastBilti) {
+                    lastBilti = num;
+                }
+            });
+            document.getElementById('consignment').value = lastBilti + 1;
+        }
+    }
+
+    function getCurrentUserBookings() {
+        return bookings.filter(item => item.bookedBy === currentUserEmail);
+    }
+
+    function saveBooking(e) {
+        e.preventDefault();
+        const biltiNoInput = document.getElementById('consignment').value;
+
+        const exists = bookings.some(item => item.consignment.toString() === biltiNoInput.toString());
+        if(exists) {
+            alert('Yeh Consignment Number pehle se shamil hai! System naya number refresh kar raha hai.');
+            generateAutoBiltiNumber();
+            return;
+        }
+
+        const now = new Date();
+        const dateStr = now.toISOString().split('T')[0];
+        const timeStr = now.toTimeString().split(' ')[0];
+        
+        const sourceCity = document.getElementById('cityFrom').value.trim();
+        const destCity = document.getElementById('cityTo').value.trim();
+        const routeStr = sourceCity + " to " + destCity;
+
+        const booking = {
+            bookedBy: currentUserEmail,
+            consignment: biltiNoInput,
+            date: dateStr,
+            time: timeStr,
+            route: routeStr,
+            cityFrom: sourceCity,
+            cityTo: destCity,
+            payMode: document.getElementById('payMode').value,
+            sender: document.getElementById('senderName').value,
+            sPhone: document.getElementById('senderPhone').value,
+            sCnic: document.getElementById('senderCnic').value || '---',
+            receiver: document.getElementById('receiverName').value,
+            rPhone: document.getElementById('receiverPhone').value,
+            rCnic: document.getElementById('receiverCnic').value || '---',
+            item: document.getElementById('itemDesc').value,
+            qty: document.getElementById('qty').value,
+            weight: document.getElementById('weight').value,
+            rent: document.getElementById('rent').value
+        };
+
+        bookings.push(booking);
+        localStorage.setItem('mbm_v3_final_bookings', JSON.stringify(bookings));
+        
+        document.getElementById('bookingForm').reset();
+        generateAutoBiltiNumber();
+        filterByDate();
+        alert('Consignment Booked Successfully! No: ' + biltiNoInput);
+    }
+
+    function filterByDate() {
+        const selectedDate = document.getElementById('filterDate').value;
+        const userRecords = getCurrentUserBookings();
+        const filteredData = userRecords.filter(item => item.date === selectedDate);
+        
+        let totalBookings = filteredData.length;
+        let totalWeight = 0;
+        let totalRent = 0;
+
+        filteredData.forEach(item => {
+            totalWeight += parseFloat(item.weight || 0);
+            totalRent += parseFloat(item.rent || 0);
+        });
+
+        document.getElementById('dayBookings').innerText = totalBookings;
+        document.getElementById('dayWeight').innerText = totalWeight + " KG";
+        document.getElementById('dayRent').innerText = "Rs. " + totalRent;
+
+        displayData(filteredData);
+    }
+
+    function displayData(data) {
+        const tbody = document.getElementById('tableBody');
+        tbody.innerHTML = '';
+        
+        if(data.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="9" style="text-align:center; color:#999;">Is tarikh ka aap ka koi record majood nahi hai.</td></tr>`;
+            return;
+        }
+
+        data.forEach((item) => {
+            const originalIndex = bookings.findIndex(b => b.consignment === item.consignment);
+            
+            tbody.innerHTML += `
+                <tr>
+                    <td>${item.date}</td>
+                    <td><b>${item.consignment}</b></td>
+                    <td>${item.route}</td>
+                    <td>${item.sender}</td>
+                    <td>${item.receiver}</td>
+                    <td>${item.item} (x${item.qty})</td>
+                    <td>Rs. ${item.rent}</td>
+                    <td><b>${item.payMode}</b></td>
+                    <td><button class="print-btn" onclick="printReceipt(${originalIndex})">Print Receipt</button></td>
+                </tr>
+            `;
+        });
+    }
+
+    function searchData() {
+        const val = document.getElementById('searchInp').value.toLowerCase();
+        const selectedDate = document.getElementById('filterDate').value;
+        const userRecords = getCurrentUserBookings();
+        const filteredByDate = userRecords.filter(item => item.date === selectedDate);
+        
+        const filtered = filteredByDate.filter(item => 
+            item.sender.toLowerCase().includes(val) || 
+            item.receiver.toLowerCase().includes(val) || 
+            item.sPhone.includes(val) || 
+            item.consignment.toString().includes(val)
+        );
+        displayData(filtered);
+    }
+
+    function printReceipt(index) {
+        const item = bookings[index];
+        const receipt = document.getElementById('receiptSection');
+        const bookedByAgentName = usersConfig[item.bookedBy] ? usersConfig[item.bookedBy].name : 'System Agent';
+        
+        const fromLower = (item.cityFrom || '').toLowerCase().trim();
+        const toLower = (item.cityTo || '').toLowerCase().trim();
+        
+        const sourceContact = cityContacts[fromLower] || '---';
+        const destContact = cityContacts[toLower] || '---';
+        const formattedConsignment = item.consignment.toString();
+
+        receipt.innerHTML = `
+            <div style="color: #000000; font-weight: bold; width: 100%; box-sizing: border-box;">
+                
+                <div style="text-align: center; padding-bottom: 2px;">
+                    <span style="font-size: 24px; font-family: 'Arial Black', sans-serif; font-weight: 900;">M.B.M</span><br>
+                    <span style="font-size: 9px; font-weight: bold; text-transform: uppercase; letter-spacing: 1px;">CARGO & LOGISTICS SERVICES</span>
+                </div>
+                
+                <div style="text-align: center; font-size: 10px; margin-bottom: 4px;">
+                    --------------------------------------------------
+                </div>
+                
+                <table class="receipt-main-table">
+                    <tr>
+                        <td style="width: 55%; vertical-align: top;">
+                            <span style="font-size: 10px; font-weight: normal;">Consignment#</span><br>
+                            <span style="font-size: 16px; font-weight: bold;">${formattedConsignment}</span>
+                        </td>
+                        <td style="width: 45%; text-align: center; vertical-align: middle; font-size: 13px; font-weight: bold;">
+                            ONLINE
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <span style="font-size:12px; text-transform: uppercase;">${item.cityFrom || 'Source'} MBM</span><br>
+                            <span style="font-size:10px; font-weight: normal;">${sourceContact}</span>
+                        </td>
+                        <td style="text-align: right;">
+                            <span style="font-size:12px; text-transform: uppercase;">${item.cityTo || 'Destination'} MBM</span><br>
+                            <span style="font-size:10px; font-weight: normal;">${destContact}</span>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td style="font-size: 9px; text-transform: uppercase; font-weight: bold;">Source Terminal</td>
+                        <td style="text-align: right; font-size: 9px; text-transform: uppercase; font-weight: bold;">Destination Terminal</td>
+                    </tr>
+                    <tr>
+                        <td colspan="2" style="font-size: 10px; font-weight: normal;">
+                            <b>Date:</b> ${item.date} &nbsp;&nbsp;&nbsp; <b>Time:</b> ${item.time}
+                        </td>
+                    </tr>
+                    <tr>
+                        <td colspan="2" style="font-size: 10px; font-weight: normal;">
+                            <b>Pay Mode:</b> ${item.payMode} &nbsp;&nbsp;&nbsp; <b>Booked By:</b> ${bookedByAgentName}
+                        </td>
+                    </tr>
+                    <tr>
+                        <td colspan="2" style="font-size: 10px; text-transform: uppercase; background-color: #f2f2f2; padding: 2px 5px;">SENDER INFO:</td>
+                    </tr>
+                    <tr>
+                        <td colspan="2" style="font-size: 11px; font-weight: normal;">
+                            <b>Name:</b> ${item.sender}<br>
+                            <span style="display:inline-block; margin-top:2px;"><b>Phone#:</b> ${item.sPhone} &nbsp;&nbsp;&nbsp; <b>CNIC#:</b> ${item.sCnic}</span>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td colspan="2" style="font-size: 10px; text-transform: uppercase; background-color: #f2f2f2; padding: 2px 5px;">RECEIVER INFO:</td>
+                    </tr>
+                    <tr>
+                        <td colspan="2" style="font-size: 11px; font-weight: normal;">
+                            <b>Name:</b> ${item.receiver}<br>
+                            <span style="display:inline-block; margin-top:2px;"><b>Phone#:</b> ${item.rPhone} &nbsp;&nbsp;&nbsp; <b>CNIC#:</b> ${item.rCnic}</span>
+                        </td>
+                    </tr>
+                </table>
+
+                <table class="receipt-items-table">
+                    <thead>
+                        <tr>
+                            <th style="text-align:left; width: 50%;">Item Name</th>
+                            <th style="text-align:center; width:35px;">W</th>
+                            <th style="text-align:center; width:35px;">Q</th>
+                            <th style="text-align:right;">Amount</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>${item.item}</td>
+                            <td style="text-align:center;">${item.weight}</td>
+                            <td style="text-align:center;">${item.qty}</td>
+                            <td style="text-align:right;">${item.rent}</td>
+                        </tr>
+                        <tr>
+                            <td colspan="2" style="border: none; text-align: left; padding: 5px 0 2px 0; font-size: 10px;">Pcs: ${item.qty}</td>
+                            <td colspan="2" style="border: none; text-align: right; padding: 5px 0 2px 0; font-size: 13px; font-weight: bold;">Total = Rs. ${item.rent}</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div style="margin-top:4px; font-size:8px; text-align:justify; line-height:1.2; border-top:1px dashed #000000; padding-top:4px; font-weight: normal;">
+                    <b>LOSS / DAMAGES LIABILITY:</b> WOULD BE LESSER OF ASSESSED VALUE OR 10X OF BOOKING AMOUNT. PORTABLE MOBILE NUMBER WILL NOT RECEIVE ANY SMS ALERTS. In case of any accident or natural disaster, no compensation would be paid.
+                </div>
+                
+                <table style="width:100%; font-size:9px; border: 1px solid #000000; border-collapse: collapse; margin-top: 5px; font-weight: bold; box-sizing: border-box;">
+                    <tr>
+                        <td style="border: 1px solid #000000; padding: 3px; width: 50%;">Time Limit: No Time Limit</td>
+                        <td style="border: 1px solid #000000; padding: 3px; text-align: right; width: 50%;">Sender's Risk / No Claim</td>
+                    </tr>
+                    <tr>
+                        <td colspan="2" style="border: 1px solid #000000; padding: 3px; font-size:8px; font-weight: normal; text-align: center;">
+                            <b>Insured:</b> NOT INSURED - INSURANCE OFFERED BUT REFUSED SENDER RISK NO CLAIM
+                        </td>
+                    </tr>
+                </table>
+                
+                <div style="text-align:center; font-size:9px; margin-top: 8px;">
+                    Thanks for using MBM Cargo & Logistics. We are open 24/7 to serve you.<br>
+                    <span style="font-size:10px; display:inline-block; margin-top:2px;">For Suggestions: 0300-2999675</span>
+                </div>
+            </div>
+        `;
+        
+        setTimeout(() => {
+            window.print();
+        }, 250);
+    }
+</script>
+
+</body>
+</html>
